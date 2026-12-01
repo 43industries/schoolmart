@@ -164,5 +164,21 @@ export type VehicleType = (typeof VEHICLE_TYPES)[number];
 export const DELIVERY_PARTNER_STATUSES = ["PENDING", "APPROVED", "REJECTED", "SUSPENDED"] as const;
 export type DeliveryPartnerStatus = (typeof DELIVERY_PARTNER_STATUSES)[number];
 
+export const TICKET_STATUSES = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"] as const;
+export type TicketStatus = (typeof TICKET_STATUSES)[number];
+
+export const TICKET_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "URGENT"] as const;
+export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
+
+export const TICKET_CATEGORIES = [
+  "ACCOUNT",
+  "ORDERS",
+  "PAYMENTS",
+  "DELIVERY",
+  "VENDOR",
+  "OTHER",
+] as const;
+export type TicketCategory = (typeof TICKET_CATEGORIES)[number];
+
 export const DEFAULT_TIMEZONE = "Africa/Nairobi";
 export const DEFAULT_CURRENCY = "KES";

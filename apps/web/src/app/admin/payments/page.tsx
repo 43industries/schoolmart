@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, getPrimaryRole, getDashboardPath } from "@/lib/auth-context";
 import { adminOpsApi, ApiError, type AdminPayment } from "@/lib/api";
-import { adminNavItems } from "@/lib/admin-nav";
+import { getStaffNav } from "@/lib/admin-nav";
 import { PortalLayout } from "@/components/layout/portal-layout";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ function statusClass(status: string) {
 export default function AdminPaymentsPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const staff = getStaffNav(user);
   const [payments, setPayments] = useState<AdminPayment[]>([]);
   const [filter, setFilter] = useState("");
   const [error, setError] = useState("");
@@ -75,7 +76,7 @@ export default function AdminPaymentsPage() {
   if (loading || !user) return null;
 
   return (
-    <PortalLayout title="Super Admin" navItems={adminNavItems}>
+    <PortalLayout title={staff.title} navItems={staff.items}>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold text-brand-ink">Payments & reconciliation</h2>

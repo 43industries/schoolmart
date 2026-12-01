@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, getPrimaryRole, getDashboardPath } from "@/lib/auth-context";
 import { adminOpsApi, ApiError, type AdminDeliveryPartner } from "@/lib/api";
-import { adminNavItems } from "@/lib/admin-nav";
+import { getStaffNav } from "@/lib/admin-nav";
 import { PortalLayout } from "@/components/layout/portal-layout";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ function statusClass(status: string) {
 export default function AdminDeliveryPartnersPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const staff = getStaffNav(user);
   const [partners, setPartners] = useState<AdminDeliveryPartner[]>([]);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -57,7 +58,7 @@ export default function AdminDeliveryPartnersPage() {
   const pending = partners.filter((p) => p.status === "PENDING").length;
 
   return (
-    <PortalLayout title="Super Admin" navItems={adminNavItems}>
+    <PortalLayout title={staff.title} navItems={staff.items}>
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-brand-ink">Delivery agents</h2>
         <p className="text-brand-muted">

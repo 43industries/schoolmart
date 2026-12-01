@@ -103,3 +103,12 @@ export function requireSuperAdmin() {
 export function requireSuperAdminOrFinance() {
   return requireRole(Role.SUPER_ADMIN, Role.FINANCE);
 }
+
+export function requireSuperAdminOrSupport() {
+  return requireRole(Role.SUPER_ADMIN, Role.SUPPORT);
+}
+
+/** Finance + support ops that need order visibility. */
+export function requirePlatformOps() {
+  return requireRole(Role.SUPER_ADMIN, Role.FINANCE, Role.SUPPORT);
+}

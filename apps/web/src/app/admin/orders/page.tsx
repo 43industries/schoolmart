@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, getPrimaryRole, getDashboardPath } from "@/lib/auth-context";
 import { adminOpsApi, ApiError, type AdminOrder } from "@/lib/api";
-import { adminNavItems } from "@/lib/admin-nav";
+import { getStaffNav } from "@/lib/admin-nav";
 import { orderBadgeClass, orderStatusLabel } from "@/lib/order-status";
 import { PortalLayout } from "@/components/layout/portal-layout";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -45,6 +45,8 @@ const REFUNDABLE = new Set([
 export default function AdminOrdersPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const staff = getStaffNav(user);
+  const canRefund = Boolean(user?.roles.some((r) => r.role === "SUPER_ADMIN" || r.role === "FINANCE"));
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [status, setStatus] = useState("");
   const [q, setQ] = useState("");
@@ -58,7 +60,10 @@ export default function AdminOrdersPage() {
 
   useEffect(() => {
     if (!loading && !user) router.push("/login");
-    if (user && !user.roles.some((r) => r.role === "SUPER_ADMIN" || r.role === "FINANCE")) {
+    if (
+      user &&
+      !user.roles.some((r) => r.role === "SUPER_ADMIN" || r.role === "FINANCE" || r.role === "SUPPORT")
+    ) {
       router.push(getDashboardPath(getPrimaryRole(user)));
     }
   }, [user, loading, router]);
@@ -114,12 +119,13 @@ export default function AdminOrdersPage() {
   if (loading || !user) return null;
 
   return (
-    <PortalLayout title="Super Admin" navItems={adminNavItems}>
+    <PortalLayout title={staff.title} navItems={staff.items}>
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-brand-ink">Orders & refunds</h2>
+        <h2 className="text-2xl font-bold text-brand-ink">{canRefund ? "Orders & refunds" : "Order lookup"}</h2>
         <p className="text-brand-muted">
-          Refund to the child wallet (default) or attempt an M-PESA reversal when a receipt exists. Vendor payables are
-          reversed either way.
+          {canRefund
+            ? "Refund to the child wallet (default) or attempt an M-PESA reversal when a receipt exists. Vendor payables are reversed either way."
+            : "Look up order status for parent support cases. Refunds are handled by Finance."}
         </p>
       </div>
 
@@ -206,7 +212,7 @@ export default function AdminOrdersPage() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-bold text-brand-teal">{formatKES(o.totalMinor)}</span>
-                {REFUNDABLE.has(o.status) && (
+                {canRefund && REFUNDABLE.has(o.status) && (
                   <Button variant="secondary" onClick={() => setRefundFor(o)}>
                     Refund
                   </Button>

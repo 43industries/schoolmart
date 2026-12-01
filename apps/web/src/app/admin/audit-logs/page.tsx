@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
+import { useAuth, getPrimaryRole, getDashboardPath } from "@/lib/auth-context";
 import { adminApi } from "@/lib/api";
-import { adminNavItems } from "@/lib/admin-nav";
+import { getStaffNav } from "@/lib/admin-nav";
 import { PortalLayout } from "@/components/layout/portal-layout";
 import { Card } from "@/components/ui/card";
 import { formatDate } from "@/lib/utils";
@@ -21,20 +21,28 @@ interface AuditLog {
 export default function AuditLogsPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const staff = getStaffNav(user);
   const [logs, setLogs] = useState<AuditLog[]>([]);
 
   useEffect(() => {
     if (!loading && !user) router.push("/login");
+    if (
+      user &&
+      !user.roles.some((r) => r.role === "SUPER_ADMIN" || r.role === "FINANCE" || r.role === "SUPPORT")
+    ) {
+      router.push(getDashboardPath(getPrimaryRole(user)));
+    }
   }, [user, loading, router]);
 
   useEffect(() => {
+    if (!user) return;
     adminApi.auditLogs().then((res) => setLogs(res.logs as AuditLog[])).catch(() => {});
-  }, []);
+  }, [user]);
 
   if (loading || !user) return null;
 
   return (
-    <PortalLayout title="Super Admin" navItems={adminNavItems}>
+    <PortalLayout title={staff.title} navItems={staff.items}>
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-brand-ink">Audit Logs</h2>
         <p className="text-brand-muted">Platform activity and security events.</p>

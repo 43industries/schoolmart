@@ -56,8 +56,8 @@ All demo accounts use password: `Demo@SchoolMart2026`
 | Vendor (Kitchen) | vendor.kitchen@demo.ke | /vendor |
 | Vendor (Stationery) | vendor.stationery@demo.ke | /vendor |
 | Driver | driver@demo.ke | /driver |
-| Finance | finance@schoolmart.demo | /admin |
-| Support | support@schoolmart.demo | /admin |
+| Finance | finance@schoolmart.demo | /admin/finance |
+| Support | support@schoolmart.demo | /admin/support |
 
 Demo student collection PIN: `1234`
 

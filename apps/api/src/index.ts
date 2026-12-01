@@ -11,6 +11,7 @@ import { authRoutes, userRoutes, adminUserRoutes } from "./modules/auth/auth.rou
 import { schoolRoutes, adminSchoolRoutes } from "./modules/schools/schools.routes.js";
 import { parentRoutes } from "./modules/parents/parents.routes.js";
 import { adminRoutes } from "./modules/admin/admin.routes.js";
+import { adminSupportRoutes, parentSupportRoutes } from "./modules/support/support.routes.js";
 import { catalogRoutes, schoolCatalogRoutes } from "./modules/catalog/catalog.routes.js";
 import { cartRoutes } from "./modules/cart/cart.routes.js";
 import { walletRoutes } from "./modules/wallets/wallets.routes.js";
@@ -116,6 +117,7 @@ await app.register(async (v1) => {
   await v1.register(walletRoutes, { prefix: "/parents" });
   await v1.register(parentActivityRoutes, { prefix: "/parents" });
   await v1.register(parentStudentRequestRoutes, { prefix: "/parents" });
+  await v1.register(parentSupportRoutes, { prefix: "/parents" });
   await v1.register(publicStudentRoutes, { prefix: "/students" });
   await v1.register(studentPortalRoutes, { prefix: "/students" });
   await v1.register(studentActivityRoutes, { prefix: "/students" });
@@ -132,6 +134,7 @@ await app.register(async (v1) => {
   await v1.register(adminUserRoutes, { prefix: "/admin" });
   await v1.register(adminRoutes, { prefix: "/admin" });
   await v1.register(adminMarketplaceRoutes, { prefix: "/admin" });
+  await v1.register(adminSupportRoutes, { prefix: "/admin" });
 }, { prefix: "/api/v1" });
 
 try {

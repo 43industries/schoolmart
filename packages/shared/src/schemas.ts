@@ -15,6 +15,9 @@ import {
   VEHICLE_TYPES,
   FUNDING_METHODS,
   CHECKOUT_METHODS,
+  TICKET_STATUSES,
+  TICKET_PRIORITIES,
+  TICKET_CATEGORIES,
 } from "./enums.js";
 
 export const emailSchema = z.string().email().toLowerCase();
@@ -463,6 +466,30 @@ export type FundWalletInput = z.infer<typeof fundWalletSchema>;
 export type CompletePaymentInput = z.infer<typeof completePaymentSchema>;
 export type UpdateVendorPayoutDestinationInput = z.infer<typeof updateVendorPayoutDestinationSchema>;
 export type SettleVendorPayoutInput = z.infer<typeof settleVendorPayoutSchema>;
+
+export const createSupportTicketSchema = z.object({
+  subject: z.string().min(3).max(200),
+  description: z.string().min(10).max(4000),
+  category: z.enum(TICKET_CATEGORIES).default("OTHER"),
+  priority: z.enum(TICKET_PRIORITIES).default("MEDIUM"),
+  orderRef: z.string().max(50).optional(),
+  /** Staff-only: create on behalf of a user (defaults to actor for parent self-serve). */
+  userEmail: emailSchema.optional(),
+});
+
+export const updateSupportTicketSchema = z.object({
+  status: z.enum(TICKET_STATUSES).optional(),
+  priority: z.enum(TICKET_PRIORITIES).optional(),
+  assignedTo: z.union([z.string().uuid(), z.null()]).optional(),
+});
+
+export const addSupportMessageSchema = z.object({
+  body: z.string().min(1).max(4000),
+});
+
+export type CreateSupportTicketInput = z.infer<typeof createSupportTicketSchema>;
+export type UpdateSupportTicketInput = z.infer<typeof updateSupportTicketSchema>;
+export type AddSupportMessageInput = z.infer<typeof addSupportMessageSchema>;
 export type StudentCheckoutInput = z.infer<typeof studentCheckoutSchema>;
 export type UpsertWalletRuleInput = z.infer<typeof upsertWalletRuleSchema>;
 export type ActivateStudentInput = z.infer<typeof activateStudentSchema>;

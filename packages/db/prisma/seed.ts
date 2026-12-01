@@ -1,4 +1,4 @@
-import { PrismaClient, Role, ScopeType, UserStatus, SchoolStatus, LinkStatus, Relationship, VendorStatus, ProductStatus, DeliveryPartnerStatus, OrderStatus, ActivityStatus } from "@prisma/client";
+import { PrismaClient, Role, ScopeType, UserStatus, SchoolStatus, LinkStatus, Relationship, VendorStatus, ProductStatus, DeliveryPartnerStatus, OrderStatus, ActivityStatus, TicketStatus, TicketPriority } from "@prisma/client";
 import argon2 from "argon2";
 import { randomBytes } from "crypto";
 
@@ -75,7 +75,7 @@ async function main() {
   console.log(`✓ Finance: finance@schoolmart.demo`);
 
   // Support staff
-  await prisma.user.upsert({
+  const supportStaff = await prisma.user.upsert({
     where: { email: "support@schoolmart.demo" },
     update: demoUserRepair(passwordHash),
     create: {
@@ -633,11 +633,67 @@ async function main() {
   }
   console.log(`✓ Demo dispatch: 2 READY_FOR_DISPATCH orders awaiting school assignment`);
 
+  // Demo support tickets for the support inbox
+  const openTicket = await prisma.supportTicket.findFirst({
+    where: { subject: "Wallet top-up not reflecting", userId: parents[0]!.id },
+  });
+  if (!openTicket) {
+    await prisma.supportTicket.create({
+      data: {
+        userId: parents[0]!.id,
+        category: "PAYMENTS",
+        priority: TicketPriority.HIGH,
+        status: TicketStatus.OPEN,
+        subject: "Wallet top-up not reflecting",
+        description: "I funded Brian's wallet but the balance is still the same after 10 minutes.",
+        orderRef: null,
+        messages: {
+          create: {
+            senderId: parents[0]!.id,
+            body: "I funded Brian's wallet but the balance is still the same after 10 minutes.",
+          },
+        },
+      },
+    });
+  }
+  const inProgressTicket = await prisma.supportTicket.findFirst({
+    where: { subject: "Wrong delivery school town", userId: parents[1]!.id },
+  });
+  if (!inProgressTicket) {
+    await prisma.supportTicket.create({
+      data: {
+        userId: parents[1]!.id,
+        category: "DELIVERY",
+        priority: TicketPriority.MEDIUM,
+        status: TicketStatus.IN_PROGRESS,
+        subject: "Wrong delivery school town",
+        description: "Order DEMO-READY-2 is going to the wrong campus pickup point.",
+        orderRef: "DEMO-READY-2",
+        assignedTo: supportStaff.id,
+        messages: {
+          create: [
+            {
+              senderId: parents[1]!.id,
+              body: "Order DEMO-READY-2 is going to the wrong campus pickup point.",
+            },
+            {
+              senderId: supportStaff.id,
+              body: "Thanks — checking the school delivery batch assignment now.",
+            },
+          ],
+        },
+      },
+    });
+  }
+  console.log(`✓ Support tickets: 2 demo cases for support@schoolmart.demo`);
+
   console.log(`\n✅ Seed complete!`);
   console.log(`\nDemo password for all accounts: ${DEMO_PASSWORD}`);
   console.log(`Demo student collection PIN: 1234`);
   console.log(`\nAccounts:`);
   console.log(`  Super Admin:  admin@schoolmart.demo`);
+  console.log(`  Finance:      finance@schoolmart.demo`);
+  console.log(`  Support:      support@schoolmart.demo`);
   console.log(`  School Admin: admin@greenfield.demo`);
   console.log(`  Parent:       parent1@demo.ke`);
   console.log(`  Student:      student.brian@demo.ke`);

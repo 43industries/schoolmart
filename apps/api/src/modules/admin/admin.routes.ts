@@ -2,7 +2,12 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { settleVendorPayoutSchema } from "@schoolmart/shared";
 import { prisma, OrderStatus, DeliveryPartnerStatus, UserStatus } from "@schoolmart/db";
-import { authenticate, requireSuperAdmin, requireSuperAdminOrFinance } from "../../middleware/auth.js";
+import {
+  authenticate,
+  requireSuperAdmin,
+  requireSuperAdminOrFinance,
+  requirePlatformOps,
+} from "../../middleware/auth.js";
 import { auditContextFromRequest, writeAuditLog } from "../audit/audit.service.js";
 import { createReadStream } from "node:fs";
 import { AppError, NotFoundError, ValidationError } from "../../lib/errors.js";
@@ -27,7 +32,7 @@ const partnerStatusSchema = z.object({
 });
 
 export async function adminRoutes(app: FastifyInstance) {
-  app.get("/audit-logs", { preHandler: [authenticate, requireSuperAdminOrFinance()] }, async (req, reply) => {
+  app.get("/audit-logs", { preHandler: [authenticate, requirePlatformOps()] }, async (req, reply) => {
     const query = req.query as { page?: string; limit?: string; resourceType?: string };
     const page = Math.max(1, parseInt(query.page ?? "1", 10));
     const limit = Math.min(100, Math.max(1, parseInt(query.limit ?? "50", 10)));
@@ -87,7 +92,7 @@ export async function adminRoutes(app: FastifyInstance) {
     return reply.send(summary);
   });
 
-  app.get("/orders", { preHandler: [authenticate, requireSuperAdminOrFinance()] }, async (req, reply) => {
+  app.get("/orders", { preHandler: [authenticate, requirePlatformOps()] }, async (req, reply) => {
     const query = req.query as { status?: string; q?: string; limit?: string };
     const status =
       query.status && Object.values(OrderStatus).includes(query.status as OrderStatus)

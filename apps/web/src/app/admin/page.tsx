@@ -20,7 +20,7 @@ import {
 import { formatKES } from "@schoolmart/shared";
 import { useAuth, getPrimaryRole, getDashboardPath } from "@/lib/auth-context";
 import { adminOpsApi } from "@/lib/api";
-import { adminNavItems } from "@/lib/admin-nav";
+import { getStaffNav } from "@/lib/admin-nav";
 import { PortalLayout } from "@/components/layout/portal-layout";
 import { Card } from "@/components/ui/card";
 import { School, Users, FileText, ShoppingBag, CreditCard, Package } from "lucide-react";
@@ -39,6 +39,7 @@ function shortDate(isoDay: string) {
 export default function AdminDashboard() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const staff = getStaffNav(user);
   const [stats, setStats] = useState<Stats | null>(null);
   const [range, setRange] = useState<Range>("30d");
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
@@ -46,7 +47,11 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     if (!loading && !user) router.push("/login");
-    if (user && !user.roles.some((r) => r.role === "SUPER_ADMIN" || r.role === "FINANCE")) {
+    if (user?.roles.some((r) => r.role === "FINANCE") && !user.roles.some((r) => r.role === "SUPER_ADMIN")) {
+      router.push("/admin/finance");
+      return;
+    }
+    if (user && !user.roles.some((r) => r.role === "SUPER_ADMIN")) {
       router.push(getDashboardPath(getPrimaryRole(user)));
     }
   }, [user, loading, router]);
@@ -101,7 +106,7 @@ export default function AdminDashboard() {
   const hasMix = (analytics?.paymentMix.length ?? 0) > 0;
 
   return (
-    <PortalLayout title="Super Admin" navItems={adminNavItems}>
+    <PortalLayout title={staff.title} navItems={staff.items}>
       <div className="mb-8 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
         <h2 className="text-2xl font-bold text-brand-ink">Platform control tower</h2>
         <p className="mt-1 text-brand-muted">

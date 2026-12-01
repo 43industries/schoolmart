@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, getPrimaryRole, getDashboardPath } from "@/lib/auth-context";
 import { adminApi, ApiError } from "@/lib/api";
-import { adminNavItems } from "@/lib/admin-nav";
+import { getStaffNav } from "@/lib/admin-nav";
 import { PortalLayout } from "@/components/layout/portal-layout";
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ type Payable = Awaited<ReturnType<typeof adminApi.openPayouts>>["payables"][numb
 export default function AdminPayoutsPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const staff = getStaffNav(user);
   const [payables, setPayables] = useState<Payable[]>([]);
   const [totalOpenMinor, setTotalOpenMinor] = useState(0);
   const [recent, setRecent] = useState<
@@ -95,7 +96,7 @@ export default function AdminPayoutsPage() {
   if (loading || !user) return null;
 
   return (
-    <PortalLayout title="Super Admin" navItems={adminNavItems}>
+    <PortalLayout title={staff.title} navItems={staff.items}>
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-brand-ink">Vendor payouts</h2>
         <p className="text-brand-muted">

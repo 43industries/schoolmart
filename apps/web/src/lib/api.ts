@@ -328,10 +328,24 @@ export const paymentsApi = {
 
 export const adminApi = {
   schools: () => api<{ schools: unknown[] }>("/admin/schools"),
+  createSchool: (data: {
+    name: string;
+    slug: string;
+    type: string;
+    county: string;
+    town: string;
+    addressLine?: string;
+    boardingSupported?: boolean;
+    collectionPinRequired?: boolean;
+  }) => api<Record<string, unknown>>("/admin/schools", { method: "POST", body: data }),
+  updateSchool: (id: string, data: Record<string, unknown>) =>
+    api<Record<string, unknown>>(`/admin/schools/${id}`, { method: "PATCH", body: data }),
   auditLogs: (page = 1) => api<{ logs: unknown[]; pagination: unknown }>(`/admin/audit-logs?page=${page}`),
   vendors: () => api<{ vendors: Vendor[] }>("/admin/vendors"),
   categories: () => api<{ categories: Category[] }>("/admin/categories"),
   products: () => api<{ products: Product[] }>("/admin/products"),
+  updateProduct: (id: string, data: Record<string, unknown>) =>
+    api<Product>(`/admin/products/${id}`, { method: "PATCH", body: data }),
   createVendor: (data: { name: string; slug: string; description?: string; contactEmail?: string }) =>
     api<Vendor>("/admin/vendors", { method: "POST", body: data }),
   updateVendor: (id: string, data: Partial<Vendor>) =>
@@ -1137,6 +1151,59 @@ export const adminOpsApi = {
   logbookBlob: (id: string) => apiBlob(`/admin/delivery-partners/${id}/logbook`),
   setDeliveryPartnerStatus: (id: string, status: "APPROVED" | "REJECTED" | "SUSPENDED" | "PENDING") =>
     api<{ id: string; status: string }>(`/admin/delivery-partners/${id}`, { method: "PATCH", body: { status } }),
+};
+
+export interface SupportTicketUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  phoneE164: string | null;
+}
+
+export interface SupportTicket {
+  id: string;
+  userId: string;
+  category: string;
+  priority: string;
+  status: string;
+  subject: string;
+  description: string;
+  orderRef: string | null;
+  assignedTo: string | null;
+  createdAt: string;
+  updatedAt: string;
+  requester?: SupportTicketUser | null;
+  assignee?: SupportTicketUser | null;
+  _count?: { messages: number };
+  messages?: Array<{
+    id: string;
+    body: string;
+    senderId: string;
+    createdAt: string;
+    sender?: SupportTicketUser | null;
+  }>;
+}
+
+export const supportApi = {
+  list: (params: { status?: string } = {}) => {
+    const qs = new URLSearchParams();
+    if (params.status) qs.set("status", params.status);
+    return api<{ tickets: SupportTicket[] }>(`/admin/support/tickets?${qs}`);
+  },
+  get: (id: string) => api<SupportTicket>(`/admin/support/tickets/${id}`),
+  create: (data: {
+    subject: string;
+    description: string;
+    category?: string;
+    priority?: string;
+    orderRef?: string;
+    userEmail: string;
+  }) => api<SupportTicket>("/admin/support/tickets", { method: "POST", body: data }),
+  update: (id: string, data: { status?: string; priority?: string; assignedTo?: string | null }) =>
+    api<SupportTicket>(`/admin/support/tickets/${id}`, { method: "PATCH", body: data }),
+  addMessage: (id: string, body: string) =>
+    api<SupportTicket>(`/admin/support/tickets/${id}/messages`, { method: "POST", body: { body } }),
 };
 
 export const activitiesApi = {
